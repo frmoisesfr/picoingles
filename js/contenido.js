@@ -80,3 +80,8 @@ const UI={casa:'2317',altavoz:'26628',ajustes:'9172',bien:'11599',aprender:'3781
 
 // Todos los pictogramas que usa la app (para guardarlos y usarlos sin conexión)
 const allPics=()=>[...new Set([...UNITS.flatMap(u=>[u.pic,u.fp,...(u.groups||[u]).flatMap(g=>[g.pic,g.fp,...g.words.map(w=>w[0])])]),...PHRASES.map(p=>p[0]),...KIDS.map(k=>k[0]),...STEPS.map(s=>s[0]),...Object.values(UI)].filter(Boolean))];
+
+// Todo lo que la app dice en inglés, para grabarlo con herramientas/voces.py
+const SAMPLE='Hello! Can I have the book, please?',BRAVO='Well done!';
+const allTexts=()=>[...new Set([SAMPLE,BRAVO,...PHRASES.map(p=>p[1]),...UNITS.flatMap(u=>(u.groups||[u]).flatMap(g=>{const l={...u,...g};return l.words.flatMap(w=>[w[1],l.find(w),l.say(w)[0]])}))])];
+const audioId=t=>t.toLowerCase().replace(/'/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
