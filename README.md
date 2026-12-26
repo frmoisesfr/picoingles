@@ -12,6 +12,9 @@ App gratuita para aprender inglés con pictogramas y audio, con el español como
 - Tres pasos siempre iguales: **Escucha**, **Encuentra** y **Dilo**. Sin cronómetro ni penalización por error.
 - Un tablero **Hablar** con 12 frases útiles de clase.
 - Ajustes del docente, con 4 perfiles sin nombres. Se abren manteniendo pulsada la rueda dos segundos.
+- **Premios:** cada grupo tiene 3 estrellas y cada 12 estrellas Pico gana una pluma. Nada se pierde y se pueden desactivar.
+- **Repaso:** vuelven antes las palabras que más cuestan.
+- **Dificultad automática:** entre 2 y 4 opciones según los aciertos. Solo cambia entre partidas.
 - Los ajustes y el progreso se guardan solo en el dispositivo.
 - Funciona sin conexión después de abrirla una vez.
 
