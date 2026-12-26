@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Pico Inglés</title>
+<rect width="512" height="512" rx="116" fill="#2b5a88"/>
+<g id="pajaro">
+<path d="M170 128C150 96 152 66 172 44c10 24 22 38 40 50 0-28 12-50 36-64 2 30 12 52 30 72z" fill="#ff7a59"/>
+<path d="M334 168c70 0 124 34 134 96H318z" fill="#ffd34d"/>
+<path d="M318 286h112c-12 46-52 70-112 66z" fill="#f2a922"/>
+<path d="M216 92c-88 0-154 64-154 150 0 46 18 84 48 111l-22 93c-3 12 9 21 20 15l99-68c3 0 6 0 9 0 88 0 150-65 150-151S304 92 216 92z" fill="#fff"/>
+<circle cx="262" cy="204" r="34" fill="#14212e"/><circle cx="274" cy="192" r="11" fill="#fff"/>
+</g></svg>

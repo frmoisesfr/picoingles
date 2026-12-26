@@ -1,0 +1,36 @@
+<img src="iconos/logo.svg" width="110" alt="Logotipo de Pico Inglés">
+
+# Pico Inglés
+
+App gratuita para aprender inglés con pictogramas y audio, con el español como apoyo. Está pensada para niños pequeños, también para quienes todavía no leen, y para usarse en móvil y tableta.
+
+**Abrir la app:** https://frmoisesfr.github.io/picoingles/
+
+## Qué incluye
+
+- 150 palabras en 9 temas: cuerpo humano, colegio y clase, comida, animales terrestres, animales acuáticos, colores, emociones, juego y favoritos.
+- Tres pasos siempre iguales: **Escucha**, **Encuentra** y **Dilo**. Sin cronómetro ni penalización por error.
+- Un tablero **Hablar** con 12 frases útiles de clase.
+- Ajustes del docente, con 4 perfiles sin nombres. Se abren manteniendo pulsada la rueda dos segundos.
+- Los ajustes y el progreso se guardan solo en el dispositivo.
+- Funciona sin conexión después de abrirla una vez.
+
+## Instalarla en la pantalla de inicio
+
+- **iPhone y iPad:** ábrela en Safari, pulsa Compartir y después "Añadir a pantalla de inicio".
+- **Android:** ábrela en Chrome, abre el menú y elige "Instalar app" o "Añadir a pantalla de inicio".
+
+La voz es la del propio dispositivo, así que necesita tener instalada una voz en inglés.
+
+## Añadir palabras
+
+1. Busca el pictograma en [ARASAAC](https://arasaac.org) y copia su número.
+2. Añade una línea al tema en `js/contenido.js`.
+3. Ejecuta `python3 herramientas/pictos.py` para descargar el pictograma (necesita Python con Pillow).
+
+`python3 herramientas/archivo_unico.py salida.html` genera la app en un solo archivo.
+
+## Créditos y licencias
+
+- **Pictogramas:** autor Sergio Palao. Procedencia: [ARASAAC](https://arasaac.org). Licencia: [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es). Propiedad: Gobierno de Aragón. Redimensionados y convertidos a WebP. No se permite su uso comercial.
+- **Letra:** Andika, de SIL International, con licencia [OFL](fuentes/OFL.txt).
