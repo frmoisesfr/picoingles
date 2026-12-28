@@ -58,10 +58,11 @@ const COLORS=['#8b6fd6','#3fa7e0','#54b56a','#ffd34d','#ff9f43','#ff7fb0'];
 // Pico, la mascota: gana plumas de colores y mueve el pico cuando habla
 const pico=(n=0,fresh)=>`<svg class="pico" viewBox="40 0 440 480" aria-hidden="true">${COLORS.slice(0,n).map((c,i)=>`<g transform="rotate(${-62+i*21} 216 240)"><path class="${fresh&&i===n-1?'fresh':''}" d="M216 130C186 92 190 40 216 8c26 32 30 84 0 122z" fill="${c}"/></g>`).join('')}<path d="M170 128C150 96 152 66 172 44c10 24 22 38 40 50 0-28 12-50 36-64 2 30 12 52 30 72z" fill="#ff7a59"/><path d="M334 168c70 0 124 34 134 96H318z" fill="#ffd34d"/><path class="beak" d="M318 286h112c-12 46-52 70-112 66z" fill="#f2a922"/><path d="M216 92c-88 0-154 64-154 150 0 46 18 84 48 111l-22 93c-3 12 9 21 20 15l99-68c3 0 6 0 9 0 88 0 150-65 150-151S304 92 216 92z" fill="#fff"/><circle cx="262" cy="204" r="34" fill="#14212e"/><circle cx="274" cy="192" r="11" fill="#fff"/></svg>`;
 const star=(on,cls='')=>`<svg class="star ${on?'y':''} ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z"/></svg>`;
+const strip3='<svg class="tira" viewBox="0 0 60 60" aria-hidden="true"><rect x="2" y="18" width="24" height="24" rx="6" fill="#3fa7e0"/><rect x="34" y="18" width="24" height="24" rx="6" fill="#ff7a59"/><path d="M26 30h8M30 26v8" stroke="#14212e" stroke-width="3" stroke-linecap="round"/></svg>';
 const row=(l,fresh)=>K().prizes?`<span class="stars" role="img" aria-label="${stars(l)} de 3 estrellas">${[0,1,2].map(s=>star(K().done[l.key]?.[s],fresh===s?'fresh':'')).join('')}</span>`:'';
 const card=(i,p,en,es,act,cls='',own=true)=>`<div class="card ${cls}"><button data-a="${act}" data-i="${i}" aria-label="${en}"><span class="pic">${svg(p)}</span>${K().text?`<span class="en" lang="en">${en}</span>`:''}${K().sup==='always'?`<span class="es">${es}</span>`:''}</button>${own&&K().sup==='tap'?`<button class="esb" data-a="es" data-t="${es}" aria-label="Oír en español">ES</button>`:''}</div>`;
-const TABS=()=>[['inicio','aprender','Aprender'],...(K().prizes?[['album','','Álbum']]:[]),['hablar','hablar','Hablar']];
-const nav=on=>`<nav><div style="--n:${TABS().length}">${TABS().map(([h,p,t])=>`<button data-a="go" data-h="${h}" ${on===h?'aria-current="page"':''}>${p?svg(UI[p]):`<span class="ic">${star(1)}</span>`}<span>${t}</span></button>`).join('')}</div></nav>`;
+const TABS=()=>[['inicio','aprender','Aprender'],['frases','','Frases'],...(K().prizes?[['album','','Álbum']]:[]),['hablar','hablar','Hablar']];
+const nav=on=>`<nav><div style="--n:${TABS().length}">${TABS().map(([h,p,t])=>`<button data-a="go" data-h="${h}" ${on===h?'aria-current="page"':''}>${p?svg(UI[p]):`<span class="ic">${h==='frases'?strip3:star(1)}</span>`}<span>${t}</span></button>`).join('')}</div></nav>`;
 const back=`<button class="round" data-a="go" data-h="inicio" aria-label="Volver al inicio">${svg(UI.casa)}</button>`;
 const esBtn=t=>K().sup==='tap'?`<button class="round" data-a="es" data-t="${t}" aria-label="Oír en español"><b>ES</b></button>`:'';
 const again=()=>`<button class="round speaker" data-a="again" aria-label="Escuchar otra vez">${pico(K().prizes?feathers():0)}<span class="badge">${svg(UI.altavoz)}</span></button>`;
@@ -82,6 +83,17 @@ function album(){const n=total(),f=feathers(),left=EVERY-n%EVERY;return `<header
 
 function talk(){const p=PHRASES[V.on];return `<header>${back}<h1>Lo digo en inglés</h1></header><main><div class="bar">${p?again():`<span class="round speaker">${pico(K().prizes?feathers():0)}</span>`}<div class="q">${p?`<span lang="en">${p[1]}</span>${K().sup==='always'?`<small>${p[2]}</small>`:''}`:'Toca lo que quieres decir'}</div>${p?esBtn(p[2]):''}</div>
 <div class="grid mini" style="--c:4">${PHRASES.map((p,i)=>card(i,p[0],p[1],p[2],'phrase',V.on===i?'on':'',false)).join('')}</div></main>${nav('hablar')}`}
+
+// Construir frases: comienzo, grupo y palabra. Es para comunicarse, así que no da estrellas ni corrige
+const sentence=()=>V.b.say(V.ws[V.on],V.k);
+const picks=()=>V.b?V.b.from.map(k=>({k,...LESSON(k)})):[];
+function build(){const b=V.b,w=V.ws?.[V.on],p=w&&sentence(),one=b?.from.length===1,h=b&&'frases-'+b.id;
+ const slot=(on,pic,go_,label,now)=>`<button class="slot ${on?'':'empty'} ${now?'now':''}" ${go_?`data-a="go" data-h="${go_}"`:'disabled'} aria-label="${label}">${on?svg(pic):''}</button>`;
+ const strip=`<div class="bar strip say">${slot(b,b?.pic,b&&'frases',b?'Cambiar el comienzo: '+b.es:'Comienzo de la frase',!b)}${slot(w,w?.[0],w&&(one?'frases':h),w?'Cambiar la palabra: '+w[2]:'Palabra',b&&!w)}${b?.please?`<div class="slot ${w?'':'wait'}">${svg(UI.porfavor)}</div>`:''}<div class="q">${b?`<span lang="en">${p?p[0]:b.en+' …'}</span>${K().sup==='always'||!p?`<small>${p?p[1]:b.es}</small>`:''}`:'Elige cómo empieza la frase'}</div>${b?again():`<span class="round speaker">${pico(K().prizes?feathers():0)}</span>`}${b?esBtn(p?p[1]:b.es):''}</div>`;
+ const grid=!b?`<div class="grid mini" style="--c:4">${BUILD.map(x=>`<div class="card"><button data-a="begin" data-h="${x.id}" aria-label="${x.en}"><span class="pic">${svg(x.pic)}</span>${K().text?`<span class="en" lang="en">${x.en}</span>`:''}${K().sup==='always'||!K().text?`<span class="es">${x.es}</span>`:''}</button></div>`).join('')}</div>`
+ :!V.ws?`<div class="grid mini" style="--c:${picks().length>8?5:picks().length===4||picks().length>6?4:3}">${picks().map(g=>`<div class="card"><button data-a="go" data-h="${h}-${g.k}"><span class="pic">${svg(g.pic)}</span><span class="en">${g.es}</span></button></div>`).join('')}</div>`
+ :`<div class="grid mini" style="--c:3">${V.ws.map((x,i)=>card(i,x[0],x[1],x[2],'put',V.on===i?'on':'',false)).join('')}</div>`;
+ return `<header>${back}${b?`<button class="round" data-a="go" data-h="${V.ws&&!one?h:'frases'}" aria-label="Volver">${V.ws&&!one?svg(LESSON(V.k).pic):strip3}</button>`:''}<h1>${V.ws&&!one?LESSON(V.k).es:'Mis frases'}</h1></header><main>${strip}${grid}</main>${b?foot('<span></span>','Otra frase','otra',!!w):nav('frases')}`}
 
 const NEED=()=>Math.min(3,V.items.length);
 function lesson(){const u=unit(),X=V.items,st=V.step;let b,f='';
@@ -120,19 +132,22 @@ function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.repla
  for(const {name,value} of b.attributes)if(a.getAttribute(name)!==value)a.setAttribute(name,value);
  const x=[...a.childNodes],y=[...b.childNodes];y.forEach((n,i)=>x[i]?morph(x[i],n):a.append(n));x.slice(y.length).forEach(n=>n.remove())}
 let shown='';
-function draw(){const t=document.createElement('div'),screen=[V.view,V.unit,V.g,V.step,!!V.end].join();
- t.innerHTML=({home,groups,album,talk,lesson,teacher})[V.view]();document.body.classList.toggle('motion',K().motion);
+function draw(){const t=document.createElement('div'),screen=[V.view,V.unit,V.g,V.step,!!V.end,V.b?.id,V.k].join();
+ t.innerHTML=({home,groups,album,talk,lesson,teacher,build})[V.view]();document.body.classList.toggle('motion',K().motion);
  if(screen!==shown){app.replaceChildren(...t.childNodes);app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');scrollTo(0,0);shown=screen}
  else{const n=document.createElement('div');n.append(...t.childNodes);const x=[...app.childNodes],y=[...n.childNodes];y.forEach((c,i)=>x[i]?morph(x[i],c):app.append(c));x.slice(y.length).forEach(c=>c.remove())}
 }
 
 // ---------- Rutas: el botón Atrás del móvil vuelve a la pantalla anterior ----------
+let starting;
 function route(){hush();hint=wipe=false;const [u,g]=location.hash.slice(1).split('-'),t=UNITS.find(x=>x.id===u),view={hablar:'talk',docente:'teacher',album:K().prizes&&'album'}[u];
- if(view)V={view};
+ if(u==='frases'){const [,b,...k]=location.hash.slice(1).split('-'),x=BUILD.find(x=>x.id===b);V={view:'build',b:x};
+  if(x){const key=x.from.length===1?x.from[0]:k.join('-');if(x.from.includes(key)){V.k=key;V.ws=buildWords(x,key)}}}
+ else if(view)V={view};
  else if(u==='repaso'&&seen().length>3){V={review:true};step(1)}
  else if(!t)V={view:'home'};
  else{const i=t.groups?t.groups.findIndex(x=>x.id===g):0;V={unit:u,g:i,view:'groups'};if(i>=0)step(0)}
- draw()}
+ draw();if(starting){say(...both(starting.en,starting.es));starting=0}}
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h;return true};
 addEventListener('hashchange',route);
 
@@ -158,7 +173,10 @@ const A={
  word(d){V.on=+d.i;V.seen.add(V.on);const {w}=V.items[V.on];say(...both(w[1],w[2]))},
  phrase(d){V.on=+d.i;tell()},
  fill(d){V.on=+d.i;V.seen.add(V.on);phrase()},
- again(){if(V.view==='talk')tell();else if(V.step===1)ask();else phrase();return true},
+ begin(d){const b=BUILD.find(x=>x.id===d.h);location.hash='frases-'+b.id;starting=b;return true},
+ put(d){V.on=+d.i;const p=sentence();say(...both(p[0],p[1]))},
+ otra(){return go('frases')},
+ again(){if(V.view==='build'){const p=V.ws?.[V.on]?sentence():[V.b.en,V.b.es];say(...both(p[0],p[1]))}else if(V.view==='talk')tell();else if(V.step===1)ask();else phrase();return true},
  try(d){const i=+d.i,X=V.items,t=V.order[V.n],x=X[t];if(V.ok){say([X[i].w[1],'en']);return true}
   if(i===t){V.ok=true;const k=logKey(x),b=K().log[k]?.b||0;K().log[k]={b:V.bad.length?0:Math.min(3,b+1),t:TODAY};if(V.bad.length)V.helped++;save();say(['Yes.','en'],[x.w[1],'en'])}
   else{if(!V.bad.includes(i))V.bad.push(i);say([X[i].w[1],'en'],[x.l.find(x.w),'en'])}},

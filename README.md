@@ -10,6 +10,7 @@ App gratuita para aprender inglés con pictogramas y audio, con el español como
 
 - 150 palabras en 9 temas: cuerpo humano, colegio y clase, comida, animales terrestres, animales acuáticos, colores, emociones, juego y favoritos.
 - Tres pasos siempre iguales: **Escucha**, **Encuentra** y **Dilo**. Sin cronómetro ni penalización por error.
+- **Frases:** el niño une pictogramas para decir lo que quiere, como "I want" + "water". Tiene 8 comienzos y casi 350 frases, sin puntuación.
 - Un tablero **Hablar** con 12 frases útiles de clase.
 - Ajustes del docente, con 4 perfiles sin nombres. Se abren manteniendo pulsada la rueda dos segundos.
 - **Premios:** cada grupo tiene 3 estrellas y cada 12 estrellas Pico gana una pluma. Nada se pierde y se pueden desactivar.

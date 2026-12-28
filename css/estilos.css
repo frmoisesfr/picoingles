@@ -85,6 +85,7 @@ nav .ic{display:grid;place-items:center}nav .star{width:32px;height:32px}
 .stick>img{width:68px;height:68px;filter:grayscale(1);opacity:.6;background:#fff;border-radius:12px;padding:4px}.stick.got{background:var(--card)}.stick.got>img{filter:none;opacity:1}.stick .star{width:22px;height:22px}
 @media(min-width:960px){.home{--c:5}.home .wide{grid-column:span 2}.wide .pic+.pic{display:flex}}
 @media(max-width:959px){.home .wide{grid-column:auto}}
+button.slot{border:0}.tira{width:100%;height:100%;display:block}.slot.empty{opacity:1}.slot.now{border-color:var(--sun)}.slot.wait{opacity:.45}
 /* Móvil en vertical: todo a la vista y los botones principales junto al pulgar */
 @media(max-width:620px){
 body{font-size:16px}header{padding-block:10px;gap:8px}main{gap:10px;padding-bottom:10px}
@@ -96,8 +97,9 @@ body{font-size:16px}header{padding-block:10px;gap:8px}main{gap:10px;padding-bott
 .pickone:not([style*="--c:2"]),.pickone:has(>:nth-child(2):last-child){--c:1!important}
 .again{min-height:60px;padding:6px 12px}.again img{width:44px;height:44px}.steps{gap:8px}.steps button{flex-direction:column;gap:2px;font-size:15px}.steps img{width:32px;height:32px}
 nav button{font-size:15px;flex-direction:column;gap:2px;min-height:58px}nav img,nav .ic{width:34px;height:34px}nav .star{width:27px;height:27px}
-.bar{gap:10px;padding:10px 12px}.speaker{width:62px;height:62px}.strip{flex-wrap:wrap}.strip .slot{width:62px;border-radius:14px;padding:5px}.strip .slot+.slot{margin-right:auto}.strip .q{flex-basis:100%;order:3}
+.bar{gap:10px;padding:10px 12px}.speaker{width:62px;height:62px}.strip{flex-wrap:wrap}.strip .slot{width:62px;border-radius:14px;padding:5px}.strip .slot:nth-child(2):not(:has(+.slot)),.strip .slot:nth-child(3){margin-right:auto}.strip .q{flex-basis:100%;order:3}
 .dots{gap:6px}.dots i{width:14px;height:14px}.big{padding:8px 20px}}
+@media(max-width:620px){.say{gap:8px}.say .slot{width:49px;border-width:3px;padding:3px}.say .speaker{width:54px;height:54px}.say .round:not(.speaker){width:46px;height:46px}}
 /* Móvil en horizontal */
 @media(max-height:500px) and (min-width:560px){
 header{padding-block:6px}.round,.logo{width:44px;height:44px;padding:5px}.logo{padding:0}h1{font-size:22px}h1 small{display:none}main{gap:8px}

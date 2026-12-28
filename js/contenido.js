@@ -76,12 +76,44 @@ const PHRASES=[['6522','Hello!','¡Hola!'],['12252','Help, please.','Ayuda, por 
 ['7157',"It's too loud.",'Hay mucho ruido.'],['16643','I need a break.','Necesito un descanso.'],['37185','Stop, please.','Para, por favor.'],['28429',"I'm finished.",'He terminado.']];
 const KIDS=[['2623','Zorro'],['2671','Búho'],['26503','Tortuga'],['2268','Ballena']];
 const STEPS=[['6572','Escucha'],['27391','Encuentra'],['32101','Dilo']];
-const UI={casa:'2317',altavoz:'26628',ajustes:'9172',bien:'11599',aprender:'37810',hablar:'6517'};
+const UI={casa:'2317',altavoz:'26628',ajustes:'9172',bien:'11599',aprender:'37810',hablar:'6517',porfavor:'8195'};
+
+// ---------- Construir frases ----------
+// Plural inglés y español con artículo, para "me gusta": solo hace falta en lo que se cuenta
+const MANY={egg:['eggs','los huevos'],apple:['apples','las manzanas'],banana:['bananas','los plátanos'],orange:['oranges','las naranjas'],strawberry:['strawberries','las fresas'],pear:['pears','las peras'],
+carrot:['carrots','las zanahorias'],tomato:['tomatoes','los tomates'],potato:['potatoes','las patatas'],onion:['onions','las cebollas'],biscuit:['biscuits','las galletas'],
+water:['','el agua'],milk:['','la leche'],bread:['','el pan'],cheese:['','el queso'],rice:['','el arroz'],watermelon:['','la sandía'],lettuce:['','la lechuga'],corn:['','el maíz'],chicken:['','el pollo'],spaghetti:['','los espaguetis'],soup:['','la sopa'],pizza:['','la pizza'],salad:['','la ensalada'],'ice cream':['','el helado'],cake:['','la tarta'],chocolate:['','el chocolate'],yoghurt:['','el yogur'],juice:['','el zumo'],
+dog:['dogs','los perros'],cat:['cats','los gatos'],rabbit:['rabbits','los conejos'],bird:['birds','los pájaros'],mouse:['mice','los ratones'],tortoise:['tortoises','las tortugas'],
+cow:['cows','las vacas'],horse:['horses','los caballos'],sheep:['sheep','las ovejas'],pig:['pigs','los cerdos'],hen:['hens','las gallinas'],goat:['goats','las cabras'],
+lion:['lions','los leones'],elephant:['elephants','los elefantes'],monkey:['monkeys','los monos'],giraffe:['giraffes','las jirafas'],tiger:['tigers','los tigres'],zebra:['zebras','las cebras'],
+bear:['bears','los osos'],fox:['foxes','los zorros'],wolf:['wolves','los lobos'],squirrel:['squirrels','las ardillas'],deer:['deer','los ciervos'],hedgehog:['hedgehogs','los erizos'],
+bee:['bees','las abejas'],ant:['ants','las hormigas'],spider:['spiders','las arañas'],snail:['snails','los caracoles'],ladybird:['ladybirds','las mariquitas'],butterfly:['butterflies','las mariposas'],
+fish:['fish','los peces'],whale:['whales','las ballenas'],dolphin:['dolphins','los delfines'],shark:['sharks','los tiburones'],octopus:['octopuses','los pulpos'],jellyfish:['jellyfish','las medusas'],
+crab:['crabs','los cangrejos'],starfish:['starfish','las estrellas de mar'],seahorse:['seahorses','los caballitos de mar'],turtle:['turtles','las tortugas marinas'],seal:['seals','las focas'],penguin:['penguins','los pingüinos'],
+frog:['frogs','las ranas'],duck:['ducks','los patos'],swan:['swans','los cisnes'],crocodile:['crocodiles','los cocodrilos'],hippo:['hippos','los hipopótamos'],otter:['otters','las nutrias']};
+const likes=(w,k,no)=>{const m=MANY[w[1]],en=k==='colores'?w[1]:m[0]||w[1],es=k==='colores'?'el '+w[2]:k==='comida-platos'&&w[1]==='fish'?'el pescado':m[1];
+ return [`I ${no?"don't ":''}like ${en}.`,`${no?'No me':'Me'} gusta${/^l[oa]s /.test(es)?'n':''} ${es}.`]};
+const COMIDA=['comida-basicos','comida-fruta','comida-verdura','comida-platos','comida-postres'],
+ ANIMALES=['tierra-casa','tierra-granja','tierra-selva','tierra-bosque','tierra-bichos','agua-mar','agua-costa','agua-rio'],COSAS=['clase-mochila','clase-material'];
+const plural=w=>/^l[oa]s /.test(w[2]);
+// Comienzos de frase: con qué grupos se combinan y cómo queda la frase [inglés, español]
+const BUILD=[
+ {id:'quiero',pic:'5441',en:'I want',es:'Quiero',please:1,from:[...COMIDA,'jugar'],say:(w,k)=>k==='jugar'?[`I want the ${w[1]}, please.`,`Quiero ${w[2]}, por favor.`]:F.quiero.say(w)},
+ {id:'puedo',pic:'28431',en:'Can I have',es:'¿Me das…?',please:1,from:[...COSAS,...COMIDA],say:(w,k)=>k.startsWith('clase')?F.pedir.say(w):[`Can I have ${w[3]||w[1]}, please?`,`¿Me das ${w[2]}, por favor?`]},
+ {id:'gusta',pic:'37826',en:'I like',es:'Me gusta',from:[...COMIDA,...ANIMALES,'colores'],say:(w,k)=>likes(w,k)},
+ {id:'nogusta',pic:'37825',en:"I don't like",es:'No me gusta',from:[...COMIDA,...ANIMALES,'colores'],say:(w,k)=>likes(w,k,1)},
+ {id:'veo',pic:'6564',en:'I can see',es:'Veo',from:ANIMALES,say:w=>F.veo.say(w)},
+ {id:'donde',pic:'7764',en:'Where is',es:'¿Dónde está?',from:['clase-colegio','clase-aula',...COSAS,'jugar'],say:w=>plural(w)?[`Where are the ${w[1]}?`,`¿Dónde están ${w[2]}?`]:F.donde.say(w)},
+ {id:'estoy',pic:'6632',en:'I am',es:'Yo estoy',from:['emociones'],say:w=>[`I am ${w[1]}.`,w[4]]},
+ {id:'duele',pic:'30620',en:'It hurts',es:'Me duele',from:['cuerpo-cara','cuerpo-grandes','cuerpo-mas'],skip:['hair'],say:w=>[`My ${w[1]} ${plural(w)?'hurt':'hurts'}.`,`Me duele${plural(w)?'n':''} ${w[2]}.`]}];
+const LESSON=k=>{const [u,g]=k.split('-'),t=UNITS.find(x=>x.id===u);return g?t.groups.find(x=>x.id===g):t};
+const buildWords=(b,k)=>LESSON(k).words.filter(w=>!b.skip?.includes(w[1]));
+const buildTexts=()=>BUILD.flatMap(b=>[b.en,...b.from.flatMap(k=>buildWords(b,k).map(w=>b.say(w,k)[0]))]);
 
 // Todos los pictogramas que usa la app (para guardarlos y usarlos sin conexión)
-const allPics=()=>[...new Set([...UNITS.flatMap(u=>[u.pic,u.fp,...(u.groups||[u]).flatMap(g=>[g.pic,g.fp,...g.words.map(w=>w[0])])]),...PHRASES.map(p=>p[0]),...KIDS.map(k=>k[0]),...STEPS.map(s=>s[0]),...Object.values(UI)].filter(Boolean))];
+const allPics=()=>[...new Set([...UNITS.flatMap(u=>[u.pic,u.fp,...(u.groups||[u]).flatMap(g=>[g.pic,g.fp,...g.words.map(w=>w[0])])]),...PHRASES.map(p=>p[0]),...KIDS.map(k=>k[0]),...STEPS.map(s=>s[0]),...BUILD.map(b=>b.pic),...Object.values(UI)].filter(Boolean))];
 
 // Todo lo que la app dice en inglés, para grabarlo con herramientas/voces.py
 const SAMPLE='Hello! Can I have the book, please?',BRAVO='Well done!';
-const allTexts=()=>[...new Set([SAMPLE,BRAVO,...PHRASES.map(p=>p[1]),...UNITS.flatMap(u=>(u.groups||[u]).flatMap(g=>{const l={...u,...g};return l.words.flatMap(w=>[w[1],l.find(w),l.say(w)[0]])}))])];
+const allTexts=()=>[...new Set([SAMPLE,BRAVO,...PHRASES.map(p=>p[1]),...buildTexts(),...UNITS.flatMap(u=>(u.groups||[u]).flatMap(g=>{const l={...u,...g};return l.words.flatMap(w=>[w[1],l.find(w),l.say(w)[0]])}))])];
 const audioId=t=>t.toLowerCase().replace(/'/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');

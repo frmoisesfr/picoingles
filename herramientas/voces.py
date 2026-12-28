@@ -13,8 +13,16 @@ T={}
 for l in open(K/'tokens.txt',encoding='utf8'):k,i=l.rstrip('\n').rsplit(' ',1);T[k or ' ']=int(i)
 L={}
 for l in open(K/f'lexicon-{acc}-en.txt',encoding='utf8'):p=l.split();L.setdefault(p[0],''.join(p[1:]))
-o=ort.SessionOptions();o.intra_op_num_threads=1;L.setdefault('crayons',L.get('crayon','')+'z');S=ort.InferenceSession(str(K/'model.onnx'),o)
+o=ort.SessionOptions();o.intra_op_num_threads=1;S=ort.InferenceSession(str(K/'model.onnx'),o)
 asr=s.OfflineRecognizer.from_whisper(encoder=str(W/'small.en-encoder.int8.onnx'),decoder=str(W/'small.en-decoder.int8.onnx'),tokens=str(W/'small.en-tokens.txt'),num_threads=1)
+def plural(w):
+    # Plurales que faltan en el diccionario, con la regla de pronunciación inglesa
+    s_=next(x for x in(w[:-1],w[:-3]+'y',w[:-2]) if x in L);f=L[s_]
+    return f+('ɪz' if f[-1] in 'szʃʒʧʤ' else 's' if f[-1] in 'ptkfθ' else 'z')
+for _,t in json.load(open(sys.argv[2])):
+    for w in re.findall("[a-z']+",t.lower()):
+        if w not in L:L[w]=plural(w);print('plural',w,L[w])
+SUELTAS={'ear':'ˈɪəː','arm':'ˈɑːːm','hair':'hˈɛə'} if acc=='gb' else {} # palabras cortas que solo se entienden así
 ph=lambda t:''.join(L[w] if w[0].isalpha() else w for w in re.findall(r"[a-z']+|[.,!?…]|\s",t.lower()))
 def gen(p,sp):
     ids=[T[c] for c in p];return S.run(None,{'tokens':np.array([[0,*ids,0]],'int64'),'style':V[len(ids)][None],'speed':np.array([sp],'float32')})[0].squeeze()
@@ -52,7 +60,11 @@ def score(y,t,word):
     return difflib.SequenceMatcher(None,a,b).ratio(),h
 C=[(a,b,c,d) for d in(.85,.8,.92) for c in('. ','… ') for a,b in(('listen to the word','listen to the word.'),('this is the word','thank you very much.'))]
 def toma(t,n):
-    a,b,c,d=C[n];return takes(t if t[-1] in '.!?' else t+'.',a if es_palabra(t) else '',b,c,d)
+    a,b,c,d=C[n];s_=SUELTAS.get(t);v_=L.get(t)
+    if s_:L[t]=s_;d-=.08
+    try:return takes(t if t[-1] in '.!?' else t+'.',a if es_palabra(t) else '',b,c,d)
+    finally:
+        if s_:L[t]=v_
 es_palabra=lambda t:t[-1] not in '.!?' and not re.match('(Find|Touch|Who) ',t)
 def guarda(i,y):
     v=y[np.abs(y)>.01];y=np.clip(y*(.11/np.sqrt(np.mean(v**2))),-.97,.97)
