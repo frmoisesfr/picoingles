@@ -1,5 +1,5 @@
 """Graba en audio/ todo lo que la app dice en inglés, con la voz abierta Kokoro (Apache 2.0).
-Uso: node textos.js > textos.json; python voces.py <carpeta modelos> textos.json gb|us [parte total]
+Uso: node textos.js gb|us > textos.json; python voces.py <carpeta modelos> textos.json gb|us [parte total]
 Necesita onnxruntime, sherpa-onnx, numpy, ffmpeg y los modelos kokoro-multi-lang-v1_0 y
 sherpa-onnx-whisper-small.en, de las descargas de github.com/k2-fsa/sherpa-onnx.
 Cada toma va entre dos frases y se recorta, porque la voz añade sonidos en los bordes. Después
@@ -22,7 +22,7 @@ def plural(w):
 for _,t in json.load(open(sys.argv[2])):
     for w in re.findall("[a-z']+",t.lower()):
         if w not in L:L[w]=plural(w);print('plural',w,L[w])
-SUELTAS={'ear':'ˈɪəː','arm':'ˈɑːːm','hair':'hˈɛə'} if acc=='gb' else {} # palabras cortas que solo se entienden así
+SUELTAS={'ear':'ˈɪəː','arm':'ˈɑːːm','hair':'hˈɛə'} if acc=='gb' else {'duck':'dˈək','neck':'nˈek'} # palabras cortas que solo se entienden así
 ph=lambda t:''.join(L[w] if w[0].isalpha() else w for w in re.findall(r"[a-z']+|[.,!?…]|\s",t.lower()))
 def gen(p,sp):
     ids=[T[c] for c in p];return S.run(None,{'tokens':np.array([[0,*ids,0]],'int64'),'style':V[len(ids)][None],'speed':np.array([sp],'float32')})[0].squeeze()

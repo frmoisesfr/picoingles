@@ -24,12 +24,12 @@ App gratuita para aprender inglés con pictogramas y audio, con el español como
 - **iPhone y iPad:** ábrela en Safari, pulsa Compartir y después "Añadir a pantalla de inicio".
 - **Android:** ábrela en Chrome, abre el menú y elige "Instalar app" o "Añadir a pantalla de inicio".
 
-La voz inglesa está grabada dentro de la app, con acento británico y americano. El apoyo en español usa la voz del dispositivo.
+La voz inglesa está grabada dentro de la app, con acento americano. En los ajustes se puede cambiar al británico, que también cambia palabras como "cookie" por "biscuit". El apoyo en español usa la voz del dispositivo.
 
 ## Añadir palabras
 
 1. Busca el pictograma en [ARASAAC](https://arasaac.org) y copia su número.
-2. Añade una línea al tema en `js/contenido.js`.
+2. Añade una línea al tema en `js/contenido.js`, en inglés americano. Si en británico se dice de otra forma, añádelo también a `BRIT`.
 3. Ejecuta `python3 herramientas/pictos.py` para descargar el pictograma (necesita Python con Pillow).
 4. Graba los audios nuevos con `herramientas/voces.py`, que explica cómo al principio del archivo. Hasta entonces, esa palabra suena con la voz del dispositivo.
 

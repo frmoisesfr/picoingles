@@ -7,7 +7,7 @@ css = re.sub(r'\.\./(fuentes/[\w-]+\.woff2)', lambda m: 'data:font/woff2;base64,
 js = (R/'js/contenido.js').read_text()
 ids = sorted(set(re.findall(r"'(\d{4,5})'", js)))
 pic = 'window.LOGO='+json.dumps('data:image/svg+xml;base64,'+b64('iconos/logo.svg'))+';window.PIC='+json.dumps({i: 'data:image/webp;base64,'+b64(f'pictos/{i}.webp') for i in ids}, indent=0)
-pic += ';window.AUDIO='+json.dumps({f'gb/{f.stem}': b64(f'audio/gb/{f.name}') for f in sorted((R/'audio/gb').glob('*.mp3'))}, indent=0)
+pic += ';window.AUDIO='+json.dumps({f'us/{f.stem}': b64(f'audio/us/{f.name}') for f in sorted((R/'audio/us').glob('*.mp3'))}, indent=0)
 t = re.sub(r'<link rel="(manifest|apple-touch-icon)".*?>\n|<link rel="icon" href="iconos/favicon.ico".*?>\n', '', t)
 t = t.replace('href="iconos/logo.svg"', 'href="data:image/svg+xml;base64,'+b64('iconos/logo.svg')+'"')
 t = t.replace('<link rel="stylesheet" href="css/estilos.css">', '<style>'+css+'</style>')
